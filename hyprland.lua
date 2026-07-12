@@ -9,18 +9,36 @@
 -- Create your files separately and then require them like this:
 -- require("myColors")
 
-
 ------------------
 ---- MONITORS ----
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
-    output   = "",
-    mode     = "preferred",
-    position = "auto",
-    scale    = "auto",
+	output = "",
+	mode = "preferred",
+	position = "auto",
+	scale = "auto",
 })
+hl.monitor({
+	output = "HDMI-A-1",
+	mode = "preferred",
+	position = "auto-left",
+	scale = 1,
+})
+--
+-- hl.monitor({
+-- 	output = "",
+-- 	mode = "preferred",
+--     mirror = "eDP-1",
+-- 	scale = 1,
+-- })
+
+hl.workspace_rule({ workspace = 1, monitor = "eDP-1" })
+hl.workspace_rule({ workspace = 2, monitor = "eDP-1" })
+hl.workspace_rule({ workspace = 3, monitor = "eDP-1" })
+hl.workspace_rule({ workspace = 4, monitor = "eDP-1" })
+hl.workspace_rule({ workspace = 5, monitor = "eDP-1" })
 
 -------------------
 ---- AUTOSTART ----
@@ -31,10 +49,12 @@ hl.monitor({
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 -- Or execute your favorite apps at launch like this:
 --
-hl.on("hyprland.start", function ()
-  hl.exec_cmd("waybar & hyprpaper")
+hl.on("hyprland.start", function()
+	hl.exec_cmd("waybar & hyprpaper & hypridle")
+	hl.exec_cmd("firefox", { workspace = "3 silent" })
+	hl.exec_cmd("Telegram", { workspace = "4 silent" })
+	hl.exec_cmd("hyprctl setcursor catppuccin-mocha-maroon-cursors 32")
 end)
-
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -45,6 +65,7 @@ end)
 require("hyprland/cosmetics")
 require("hyprland/input")
 require("hyprland/binds")
+require("hyprland/windowrules")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -63,8 +84,6 @@ require("hyprland/binds")
 -- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 -- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
 -- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
-
-
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -86,71 +105,29 @@ require("hyprland/binds")
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
-    dwindle = {
-        preserve_split = true, -- You probably want this
-    },
+	dwindle = {
+		preserve_split = true, -- You probably want this
+	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
-    master = {
-        new_status = "master",
-    },
+	master = {
+		new_status = "master",
+	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
 hl.config({
-    scrolling = {
-        fullscreen_on_one_column = true,
-    },
+	scrolling = {
+		fullscreen_on_one_column = true,
+	},
 })
 
---------------------------------
----- WINDOWS AND WORKSPACES ----
---------------------------------
+hl.config({ xwayland = { force_zero_scaling = true } })
 
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
--- and https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
-
--- Example window rules that are useful
-
-local suppressMaximizeRule = hl.window_rule({
-    -- Ignore maximize requests from all apps. You'll probably like this.
-    name  = "suppress-maximize-events",
-    match = { class = ".*" },
-
-    suppress_event = "maximize",
-})
--- suppressMaximizeRule:set_enabled(false)
-
-hl.window_rule({
-    -- Fix some dragging issues with XWayland
-    name  = "fix-xwayland-drags",
-    match = {
-        class      = "^$",
-        title      = "^$",
-        xwayland   = true,
-        float      = true,
-        fullscreen = false,
-        pin        = false,
-    },
-
-    no_focus = true,
-})
-
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
--- Hyprland-run windowrule
-hl.window_rule({
-    name  = "move-hyprland-run",
-    match = { class = "hyprland-run" },
-
-    move  = "20 monitor_h-120",
-    float = true,
+hl.config({
+	group = {
+		drag_into_group = 2,
+	},
 })

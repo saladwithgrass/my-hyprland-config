@@ -18,7 +18,7 @@ hl.config({
         sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = true,
         },
     },
 })
@@ -28,13 +28,14 @@ hl.gesture(
         fingers = 3,
         direction = "horizontal",
         action = "workspace"
-    },
-    {
-        fingers = 3,
-        direction = "vertical",
-        action = "special:magic"
     }
 )
+hl.gesture({
+        fingers = 3,
+        direction = "vertical",
+        action = "special",
+        workspace_name="magic"
+})
 
 -- Example per-device config
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
